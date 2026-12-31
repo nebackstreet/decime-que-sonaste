@@ -460,8 +460,16 @@ header img {
       };
 
       btn.disabled = true;
-      btn.textContent = 'Consultando al oráculo...';
+      btn.textContent = '🌙 Interpretando tu sueño...';
 
+btn.animate([
+    { opacity: 1, transform: 'scale(1)' },
+    { opacity: 0.6, transform: 'scale(0.97)' },
+    { opacity: 1, transform: 'scale(1)' }
+], {
+    duration: 1800,
+    iterations: Infinity
+});
       try {
         const res = await fetch('/api/interpretar', {
           method: 'POST',
@@ -479,6 +487,7 @@ header img {
         errorBox.style.display = 'block';
       } finally {
         btn.disabled = false;
+        btn.getAnimations().forEach(a => a.cancel());
         btn.textContent = 'Interpretar mi sueño';
       }
     }
