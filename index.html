@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decime qué soñaste</title>
+  <style>
+    :root {
+      --bg-deep: #060d1f;
+      --bg-card: #0c1a36;
+      --bg-input: #081229;
+      --accent: #7dd3fc;
+      --accent-strong: #38bdf8;
+      --text-main: #f0f9ff;
+      --text-muted: #93c5fd;
+      --border: rgba(125, 211, 252, 0.22);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0f2952 0%, var(--bg-deep) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #e0f2fe, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(12, 26, 54, 0.7);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-strong);
+      color: #061024;
+    }
+
+    .card {
+      background: rgba(12, 26, 54, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .row > div { flex: 1; }
+
+    .toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .toggle-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #dbeafe;
+      background: rgba(8, 18, 41, 0.6);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      background: linear-gradient(90deg, #38bdf8, #7dd3fc);
+      color: #061024;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .btn-voice {
+      background: rgba(125, 211, 252, 0.14);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-voice.recording {
+      background: #ef4444;
+      color: #fff;
+      border-color: #ef4444;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .error-box {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .result-box h2 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .result-section {
+      margin-bottom: 12px;
+    }
+
+    .result-section h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .result-section p {
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: #e0f2fe;
+    }
+
+    .arcano-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      background: rgba(125, 211, 252, 0.12);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .history-item {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    .history-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .history-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Decime qué soñaste</h1>
+      <p>Tu oráculo diario de sueños, astrología y Tarot</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="cambiarTab('nuevo')">Nuevo sueño</button>
+      <button class="tab-btn" onclick="cambiarTab('diario')">Mi diario</button>
+      <button class="tab-btn" onclick="cambiarTab('carta')">Mi carta</button>
+    </div>
+
+    <!-- TAB: NUEVO SUEÑO -->
+    <div id="tab-nuevo">
+      <div class="card">
+        <div class="label-row">
+          <label for="sueno" style="margin:0;">Contame qué te acordás (sin filtro)</label>
+          <button type="button" id="btnVoice" class="btn-voice" onclick="toggleVoz()">Dictar por voz</button>
+        </div>
+        <textarea id="sueno" placeholder="Estaba en una casa que no conocía pero se parecía a la de antes..."></textarea>
+
+        <div class="row">
+          <div>
+            <label for="escenario">Escenario</label>
+            <input type="text" id="escenario" placeholder="Ej: casa de campo" />
+          </div>
+          <div>
+            <label for="personas">Personas</label>
+            <input type="text" id="personas" placeholder="Ej: Belu, familia" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="simbolo">Símbolo raro</label>
+            <input type="text" id="simbolo" placeholder="Ej: puerta nueva" />
+          </div>
+          <div>
+            <label for="sensacion">Sensación final</label>
+            <input type="text" id="sensacion" placeholder="Ej: desorientado" />
+          </div>
+        </div>
+
+        <div class="toggles">
+          <div class="toggle-item">
+            <span>¿Te diste cuenta de que era un sueño? (Lúcido)</span>
+            <input type="checkbox" id="lucido" />
+          </div>
+          <div class="toggle-item">
+            <span>¿Te despertaste desorientado o confuso?</span>
+            <input type="checkbox" id="desorientado" />
+          </div>
+        </div>
+
+        <button id="btnInterpretar" class="btn-primary" onclick="interpretarSueno()">
+          Interpretar mi sueño
+        </button>
+
+        <div id="errorBox" class="error-box"></div>
+      </div>
+
+      <div id="resultadoBox" class="card result-box hidden"></div>
+    </div>
+
+    <!-- TAB: MI DIARIO -->
+    <div id="tab-diario" class="hidden">
+      <div class="card">
+        <h2 style="color: var(--accent); font-size: 1.15rem; margin-bottom: 10px;">Historial de sueños</h2>
+        <div id="listaDiario"></div>
+      </div>
+    </div>
+
+    <!-- TAB: MI CARTA -->
+    <div id="tab-carta" class="hidden">
+      <div class="card">
+        <h2 style="color: var(--accent); font-size: 1.15rem; margin-bottom: 12px;">Tu Carta Natal</h2>
+        <div style="margin-bottom: 12px;">
+          <label for="sol">Sol</label>
+          <input type="text" id="sol" value="Acuario" />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label for="ascendente">Ascendente</label>
+          <input type="text" id="ascendente" value="Acuario" />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label for="luna">Luna</label>
+          <input type="text" id="luna" value="Aries" />
+        </div>
+        <button class="btn-primary" onclick="guardarCarta()">Guardar carta natal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_DIARIO = 'dqs_diario_v1';
+    const STORAGE_KEY_CARTA = 'dqs_carta_v1';
+
+    function cargarCarta() {
+      const guardada = JSON.parse(localStorage.getItem(STORAGE_KEY_CARTA) || 'null');
+      if (guardada) {
+        document.getElementById('sol').value = guardada.sol || 'Acuario';
+        document.getElementById('ascendente').value = guardada.ascendente || 'Acuario';
+        document.getElementById('luna').value = guardada.luna || 'Aries';
+      }
+    }
+
+    function guardarCarta() {
+      const carta = {
+        sol: document.getElementById('sol').value.trim() || 'Acuario',
+        ascendente: document.getElementById('ascendente').value.trim() || 'Acuario',
+        luna: document.getElementById('luna').value.trim() || 'Aries'
+      };
+      localStorage.setItem(STORAGE_KEY_CARTA, JSON.stringify(carta));
+      alert('Carta natal guardada.');
+    }
+
+    function cambiarTab(tab) {
+      ['nuevo', 'diario', 'carta'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', ['nuevo', 'diario', 'carta'][i] === tab);
+      });
+      if (tab === 'diario') renderDiario();
+    }
+
+    async function interpretarSueno() {
+      const sueno = document.getElementById('sueno').value.trim();
+      const errorBox = document.getElementById('errorBox');
+      const resultadoBox = document.getElementById('resultadoBox');
+      const btn = document.getElementById('btnInterpretar');
+
+      errorBox.style.display = 'none';
+      if (!sueno) {
+        errorBox.textContent = 'Contame al menos un poquito del sueño antes de interpretar.';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const payload = {
+        sueno,
+        escenario: document.getElementById('escenario').value.trim(),
+        personas: document.getElementById('personas').value.trim(),
+        simbolo: document.getElementById('simbolo').value.trim(),
+        sensacion: document.getElementById('sensacion').value.trim(),
+        lucido: document.getElementById('lucido').checked,
+        desorientado: document.getElementById('desorientado').checked,
+        sol: document.getElementById('sol').value.trim() || 'Acuario',
+        ascendente: document.getElementById('ascendente').value.trim() || 'Acuario',
+        luna: document.getElementById('luna').value.trim() || 'Aries'
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Consultando al oráculo...';
+
+      try {
+        const res = await fetch('/api/interpretar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al interpretar el sueño.');
+
+        mostrarResultado(data);
+        guardarEnDiario(payload, data);
+      } catch (err) {
+        errorBox.textContent = err.message || 'No se pudo conectar con el oráculo. Verificá que la app esté subida en Vercel.';
+        errorBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Interpretar mi sueño';
+      }
+    }
+
+    function mostrarResultado(data) {
+      const box = document.getElementById('resultadoBox');
+      const tagsHtml = (data.palabrasClave || []).map(p => `<span class="tag">#${p}</span>`).join('');
+      box.innerHTML = `
+        <h2>${data.titulo || 'Interpretación de tu sueño'}</h2>
+        <div class="result-section">
+          <h3>Lectura simbólica</h3>
+          <p>${data.lecturaSimbolica || ''}</p>
+        </div>
+        <div class="result-section">
+          <h3>Conexión astrológica</h3>
+          <p>${data.conexionAstrologica || ''}</p>
+        </div>
+        <div class="result-section">
+          <h3>Tarot</h3>
+          <div class="arcano-badge">${data.arcano || 'Arcano'}</div>
+          <p>${data.significadoArcano || ''}</p>
+        </div>
+        <div class="result-section">
+          <h3>Consejo práctico</h3>
+          <p>${data.consejoPractico || ''}</p>
+        </div>
+        <div class="tags">${tagsHtml}</div>
+      `;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function guardarEnDiario(payload, data) {
+      const diario = JSON.parse(localStorage.getItem(STORAGE_KEY_DIARIO) || '[]');
+      diario.unshift({
+        fecha: new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+        titulo: data.titulo || 'Sueño sin título',
+        arcano: data.arcano || '',
+        resumen: payload.sueno.slice(0, 120) + (payload.sueno.length > 120 ? '...' : ''),
+        lucido: payload.lucido
+      });
+      localStorage.setItem(STORAGE_KEY_DIARIO, JSON.stringify(diario));
+    }
+
+    function renderDiario() {
+      const lista = document.getElementById('listaDiario');
+      const diario = JSON.parse(localStorage.getItem(STORAGE_KEY_DIARIO) || '[]');
+      if (diario.length === 0) {
+        lista.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">Todavía no registraste sueños. ¡Interpreta el primero en la pestaña "Nuevo sueño"!</p>';
+        return;
+      }
+      lista.innerHTML = diario.map(item => `
+        <div class="history-item">
+          <div class="history-date">${item.fecha} ${item.lucido ? '· Sueño lúcido' : ''} ${item.arcano ? '· ' + item.arcano : ''}</div>
+          <div class="history-title">${item.titulo}</div>
+          <p style="font-size: 0.88rem; color: #dbeafe;">${item.resumen}</p>
+        </div>
+      `).join('');
+    }
+
+    let recognition = null;
+    let grabando = false;
+
+    function toggleVoz() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Tu navegador no soporta dictado por voz. Probá con Chrome.');
+        return;
+      }
+      const btn = document.getElementById('btnVoice');
+      if (grabando && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = 'es-AR';
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        grabando = true;
+        btn.classList.add('recording');
+        btn.textContent = 'Escuchando...';
+      };
+      recognition.onresult = (e) => {
+        const texto = e.results[0][0].transcript;
+        const area = document.getElementById('sueno');
+        area.value = (area.value ? area.value + ' ' : '') + texto;
+      };
+      recognition.onend = () => {
+        grabando = false;
+        btn.classList.remove('recording');
+        btn.textContent = 'Dictar por voz';
+      };
+      recognition.start();
+    }
+
+    cargarCarta();
+  </script>
+</body>
+</html>
