@@ -1,0 +1,17 @@
+{
+  "name": "Decime qué soñaste",
+  "short_name": "Qué soñaste",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#06142D",
+  "theme_color": "#06142D",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
