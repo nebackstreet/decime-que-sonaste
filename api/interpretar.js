@@ -49,12 +49,12 @@ Detalles adicionales:
 
 Devolvé SIEMPRE un JSON válido (sin texto antes ni después, sin bloques markdown \`\`\`json) con exactamente esta estructura:
 {
-  "titulo": "Un título corto y atrapante para el sueño (máx 6 palabras)",
-  "lecturaSimbolica": "Interpretación clara, profunda y directa en 2 o 3 oraciones.",
-  "conexionAstrologica": "Cómo conecta este sueño con su Sol, Ascendente y Luna en 2 oraciones.",
-  "arcano": "Nombre del Arcano del Tarot (ej: La Luna)",
-  "significadoArcano": "Por qué salió esa carta y qué energía refleja en 1 o 2 oraciones.",
-  "consejoPractico": "Un mensaje o acción concreta para los próximos días en 1 oración.",
+  "titulo": "Un título profundo, misterioso y atrapante de hasta 6 palabras",
+  "lecturaSimbolica": "Interpretación profunda e introspectiva de 6 a 8 oraciones. Explorá posibles miedos, deseos, conflictos internos y emociones. Relacioná cada símbolo con los detalles del sueño sin inventar acontecimientos ni presentar su significado como una certeza.",
+  "conexionAstrologica": "Interpretación simbólica personalizada de 4 a 6 oraciones según el Sol, Ascendente y Luna proporcionados.",
+  "arcano": "Nombre del Arcano del Tarot que mejor representa simbólicamente el sueño",
+  "significadoArcano": "Explicación profunda de 4 a 6 oraciones sobre la relación entre el arcano, las emociones y los símbolos del sueño.",
+  "consejoPractico": "Reflexión personalizada de 3 a 5 oraciones con una acción concreta y una pregunta introspectiva que invite al autoconocimiento. Utilizá voseo argentino y expresiones neutras sin asumir género.",
   "palabrasClave": ["palabra1", "palabra2", "palabra3"]
 }
 `.trim();
