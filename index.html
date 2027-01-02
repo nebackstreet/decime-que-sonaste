@@ -504,12 +504,15 @@ btn.animate([
         <div class="result-section">
           <h3>Conexión astrológica</h3>
           <p>${data.conexionAstrologica || ''}</p>
-        </div>
+        </div>                                                                                                                                      <div class="result-section">
+        
         <div class="result-section">
           <h3>Tarot</h3>
+          <div id="tarot-card-container" style="text-align:center;margin:20px 0;"></div>
           <div class="arcano-badge">${data.arcano || 'Arcano'}</div>
           <p>${data.significadoArcano || ''}</p>
         </div>
+ 
         <div class="result-section">
           <h3>Consejo práctico</h3>
           <p>${data.consejoPractico || ''}</p>
@@ -517,8 +520,59 @@ btn.animate([
         <div class="tags">${tagsHtml}</div>
       `;
       box.classList.remove('hidden');
+      mostrarCartaTarot(data.arcano);
       box.scrollIntoView({ behavior: 'smooth' });
     }
+
+function mostrarCartaTarot(arcano) {
+  const contenedor = document.getElementById('tarot-card-container');
+  if (!contenedor || !arcano) return;
+
+  const cartas = {
+    'el loco': '00',
+    'el mago': '01',
+    'la sacerdotisa': '02',
+    'la papisa': '02',
+    'la emperatriz': '03',
+    'el emperador': '04',
+    'el hierofante': '05',
+    'el papa': '05',
+    'los enamorados': '06',
+    'los amantes': '06',
+    'el carro': '07',
+    'la justicia': '11',
+    'el ermitano': '09',
+    'la rueda de la fortuna': '10',
+    'la fuerza': '08',
+    'el colgado': '12',
+    'la muerte': '13',
+    'la templanza': '14',
+    'el diablo': '15',
+    'la torre': '16',
+    'la estrella': '17',
+    'la luna': '18',
+    'el sol': '19',
+    'el juicio': '20',
+    'el mundo': '21'
+  };
+
+  const nombre = String(arcano).toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const clave = Object.keys(cartas)
+    .find(carta => nombre.includes(carta));
+
+  if (!clave) return;
+
+  const imagen = document.createElement('img');
+  imagen.src = '/tarot/' + cartas[clave] + '.webp';
+  imagen.alt = arcano;
+  imagen.style.cssText = 'width:160px;max-width:100%;border-radius:12px;border:1px solid #EFC05D;box-shadow:0 0 25px rgba(239,192,93,0.25);';
+  imagen.onerror = () => imagen.remove();
+
+  contenedor.replaceChildren(imagen);
+}
 
     function guardarEnDiario(payload, data) {
       const diario = JSON.parse(localStorage.getItem(STORAGE_KEY_DIARIO) || '[]');
